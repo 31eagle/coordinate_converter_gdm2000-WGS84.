@@ -1,0 +1,776 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coordinate Converter</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      height: 100%;
+      width: 100%;
+    }
+
+    .converter-wrapper {
+      width: 100%;
+      min-height: 100%;
+      background: linear-gradient(135deg, rgba(10, 25, 47, 0.85), rgba(31, 64, 104, 0.85)), 
+                  url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><defs><radialGradient id="earth" cx="50%" cy="50%"><stop offset="0%" style="stop-color:%231e3a5f;stop-opacity:1"/><stop offset="100%" style="stop-color:%230a1929;stop-opacity:1"/></radialGradient></defs><circle cx="600" cy="400" r="350" fill="url(%23earth)"/><g opacity="0.3"><ellipse cx="450" cy="350" rx="180" ry="90" fill="%2334d399" transform="rotate(-15 450 350)"/><ellipse cx="750" cy="450" rx="200" ry="100" fill="%2334d399" transform="rotate(20 750 450)"/><path d="M 300 250 Q 350 280 400 250 T 500 250" stroke="%2334d399" fill="none" stroke-width="3"/><path d="M 650 320 Q 700 350 750 320" stroke="%2334d399" fill="none" stroke-width="3"/></g><g opacity="0.15"><circle cx="200" cy="150" r="2" fill="white"/><circle cx="850" cy="200" r="2" fill="white"/><circle cx="950" cy="400" r="2" fill="white"/><circle cx="150" cy="550" r="2" fill="white"/><circle cx="1000" cy="600" r="2" fill="white"/></g></svg>');
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+    }
+
+    .converter-container {
+      background: rgba(210, 180, 140, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.4);
+      padding: 40px;
+      max-width: 600px;
+      width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .utm-logo {
+      width: 120px;
+      height: auto;
+      margin: 0 auto 20px;
+      display: block;
+    }
+
+    .title {
+      font-size: 32px;
+      font-weight: 700;
+      color: #1a202c;
+      margin: 0 0 8px 0;
+    }
+
+    .state-selector {
+      margin-bottom: 20px;
+    }
+
+    .state-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: #2d3748;
+      margin-bottom: 8px;
+    }
+
+    .state-dropdown {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #C41E3A;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 500;
+      color: #2d3748;
+      background: #ffffff;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-sizing: border-box;
+    }
+
+    .state-dropdown:focus {
+      outline: none;
+      border-color: #8B0000;
+      box-shadow: 0 0 0 3px rgba(196, 30, 58, 0.2);
+    }
+
+    .state-dropdown:hover {
+      border-color: #8B0000;
+    }
+
+    .conversion-selector {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      background: #f7fafc;
+      padding: 6px;
+      border-radius: 10px;
+    }
+
+    .selector-button {
+      flex: 1;
+      padding: 12px 16px;
+      background: transparent;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #4a5568;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .selector-button:hover {
+      color: #2d3748;
+    }
+
+    .selector-button.active {
+      background: #ffffff;
+      color: #C41E3A;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .subtitle {
+      font-size: 16px;
+      color: #718096;
+      margin: 0;
+    }
+
+    .input-section {
+      margin-bottom: 24px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #4a5568;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .input-group {
+      margin-bottom: 16px;
+    }
+
+    .input-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      color: #2d3748;
+      margin-bottom: 8px;
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 16px;
+      transition: all 0.3s ease;
+      box-sizing: border-box;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: #C41E3A;
+      box-shadow: 0 0 0 3px rgba(196, 30, 58, 0.1);
+    }
+
+    .convert-button {
+      width: 100%;
+      padding: 14px 24px;
+      background: linear-gradient(135deg, #C41E3A 0%, #8B0000 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-bottom: 24px;
+    }
+
+    .convert-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(196, 30, 58, 0.4);
+      background: linear-gradient(135deg, #D41E3A 0%, #9B0000 100%);
+    }
+
+    .convert-button:active {
+      transform: translateY(0);
+    }
+
+    .convert-button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .output-section {
+      background: #f7fafc;
+      border-radius: 8px;
+      padding: 20px;
+      display: none;
+    }
+
+    .output-section.visible {
+      display: block;
+    }
+
+    .output-group {
+      margin-bottom: 12px;
+    }
+
+    .output-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .output-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #4a5568;
+      margin-bottom: 4px;
+    }
+
+    .output-value {
+      font-size: 18px;
+      font-weight: 600;
+      color: #C41E3A;
+      font-family: 'Courier New', monospace;
+    }
+
+    .error-message {
+      background: #fed7d7;
+      color: #c53030;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      display: none;
+    }
+
+    .error-message.visible {
+      display: block;
+    }
+
+    .loading-spinner {
+      display: none;
+      width: 20px;
+      height: 20px;
+      border: 3px solid #ffffff;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin: 0 auto;
+    }
+
+    .loading-spinner.visible {
+      display: block;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="converter-wrapper">
+   <div class="converter-container">
+    <div class="header">
+     <svg class="utm-logo" viewbox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><!-- Globe/Earth Logo --> <defs>
+       <radialgradient id="oceanGrad" cx="45%" cy="45%">
+        <stop offset="0%" style="stop-color:#4FC3F7;stop-opacity:1" />
+        <stop offset="100%" style="stop-color:#0277BD;stop-opacity:1" />
+       </radialgradient>
+       <radialgradient id="shadowGrad" cx="50%" cy="50%">
+        <stop offset="70%" style="stop-color:#000000;stop-opacity:0" />
+        <stop offset="100%" style="stop-color:#000000;stop-opacity:0.3" />
+       </radialgradient>
+      </defs> <!-- Shadow underneath --> <ellipse cx="100" cy="175" rx="60" ry="8" fill="url(#shadowGrad)" opacity="0.4" /> <!-- Main globe circle - Ocean --> <circle cx="100" cy="100" r="70" fill="url(#oceanGrad)" stroke="#01579B" stroke-width="2" /> <!-- Continents - Simplified world map --> <!-- Africa --> <path d="M 95 80 Q 100 75 105 80 L 110 95 Q 108 105 105 110 L 100 108 L 95 105 Q 92 95 95 80 Z" fill="#66BB6A" stroke="#2E7D32" stroke-width="1" /> <!-- Europe --> <path d="M 90 65 L 100 60 L 108 65 L 105 75 L 95 75 Z" fill="#66BB6A" stroke="#2E7D32" stroke-width="1" /> <!-- Asia --> <path d="M 110 60 Q 125 58 135 65 Q 140 75 135 90 L 125 100 Q 118 95 115 85 L 110 75 Z" fill="#66BB6A" stroke="#2E7D32" stroke-width="1" /> <!-- Americas --> <path d="M 55 70 Q 60 65 65 70 L 68 85 Q 70 100 68 115 Q 65 125 60 120 L 58 105 Q 55 90 55 70 Z" fill="#66BB6A" stroke="#2E7D32" stroke-width="1" /> <!-- Australia --> <path d="M 130 115 Q 138 113 142 120 Q 140 128 135 128 Q 128 125 130 115 Z" fill="#66BB6A" stroke="#2E7D32" stroke-width="1" /> <!-- Latitude lines --> <ellipse cx="100" cy="100" rx="70" ry="20" fill="none" stroke="#FFFFFF" stroke-width="1" opacity="0.3" /> <ellipse cx="100" cy="100" rx="70" ry="40" fill="none" stroke="#FFFFFF" stroke-width="1" opacity="0.3" /> <!-- Longitude lines --> <ellipse cx="100" cy="100" rx="20" ry="70" fill="none" stroke="#FFFFFF" stroke-width="1" opacity="0.3" /> <ellipse cx="100" cy="100" rx="40" ry="70" fill="none" stroke="#FFFFFF" stroke-width="1" opacity="0.3" /> <line x1="100" y1="30" x2="100" y2="170" stroke="#FFFFFF" stroke-width="1" opacity="0.3" /> <!-- Equator line (highlighted) --> <line x1="30" y1="100" x2="170" y2="100" stroke="#FFD700" stroke-width="1.5" opacity="0.5" /> <!-- Coordinate symbols in corners --> <text x="40" y="45" font-family="Arial" font-size="18" fill="#0277BD" opacity="0.6">
+       N
+      </text> <text x="160" y="160" font-family="Arial" font-size="18" fill="#0277BD" opacity="0.6">
+       S
+      </text> <text x="165" y="105" font-family="Arial" font-size="18" fill="#0277BD" opacity="0.6">
+       E
+      </text> <text x="30" y="105" font-family="Arial" font-size="18" fill="#0277BD" opacity="0.6">
+       W
+      </text>
+     </svg>
+     <h1 class="title" id="main-title">Coordinate Converter</h1>
+     <p class="subtitle" id="subtitle">GDM2000 Cassini-Soldner to WGS 84</p>
+    </div>
+    <div class="error-message" id="error-message"></div>
+    <div class="state-selector"><label class="state-label">Pilih Negeri / Select State:</label> <select class="state-dropdown" id="state-select"> <option value="johor">Johor</option> <option value="negeri-sembilan">Negeri Sembilan / Melaka</option> <option value="pahang">Pahang</option> <option value="selangor" selected>Selangor</option> <option value="terengganu">Terengganu</option> <option value="penang">Pulau Pinang</option> <option value="kedah">Kedah / Perlis</option> <option value="perak">Perak</option> <option value="kelantan">Kelantan</option> </select>
+    </div>
+    <div class="conversion-selector"><button class="selector-button active" id="cs-to-wgs-btn">Cassini Soldner → WGS 84</button> <button class="selector-button" id="wgs-to-cs-btn">WGS 84 → Cassini Soldner</button>
+    </div>
+    <div class="input-section" id="cs-inputs">
+     <p class="section-title">Input Coordinates</p>
+     <div class="input-group"><label class="input-label" for="easting" id="easting-label">Easting (m)</label> <input type="text" id="easting" class="input-field" placeholder="e.g., 1711.501">
+     </div>
+     <div class="input-group"><label class="input-label" for="northing" id="northing-label">Northing (m)</label> <input type="text" id="northing" class="input-field" placeholder="e.g., -39538.876">
+     </div>
+    </div>
+    <div class="input-section" id="wgs-inputs" style="display: none;">
+     <p class="section-title">Input Coordinates</p>
+     <div class="input-group"><label class="input-label" for="latitude-input">Latitude (decimal degrees)</label> <input type="text" id="latitude-input" class="input-field" placeholder="e.g., 3.322540">
+     </div>
+     <div class="input-group"><label class="input-label" for="longitude-input">Longitude (decimal degrees)</label> <input type="text" id="longitude-input" class="input-field" placeholder="e.g., 101.522201">
+     </div>
+    </div><button class="convert-button" id="convert-button"> <span id="button-text">Convert Coordinates</span>
+     <div class="loading-spinner" id="loading-spinner"></div></button>
+    <div class="output-section" id="output-section">
+     <p class="section-title" id="output-title">WGS 84 Coordinates</p>
+     <div class="output-group">
+      <div class="output-label" id="output-label-1">
+       Latitude
+      </div>
+      <div class="output-value" id="output-value-1">
+       -
+      </div>
+     </div>
+     <div class="output-group">
+      <div class="output-label" id="output-label-2">
+       Longitude
+      </div>
+      <div class="output-value" id="output-value-2">
+       -
+      </div>
+     </div>
+    </div>
+    <div style="text-align: right; margin-top: 20px; font-size: 11px; color: #000000; font-style: italic;">
+     Created by Haikal, Danish, and Ibrahim
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      main_title: "Coordinate Converter",
+      subtitle: "GDM2000 Cassini-Soldner to WGS 84",
+      easting_label: "Easting (m)",
+      northing_label: "Northing (m)",
+      button_text: "Convert Coordinates",
+      latitude_label: "Latitude",
+      longitude_label: "Longitude",
+      primary_gradient_start: "#667eea",
+      primary_gradient_end: "#764ba2",
+      background_color: "#D2B48C",
+      text_color: "#1a202c",
+      secondary_text_color: "#718096"
+    };
+
+    // Cassini Soldner GDM 2000 origins for all states in Peninsular Malaysia
+    const STATE_ORIGINS = {
+      johor: {
+        name: 'Johor - Gunung Belumut',
+        lat: 2 + 2/60 + 33.20196/3600,
+        lon: 103 + 33/60 + 39.83730/3600,
+        falseEasting: 0.0,
+        falseNorthing: 0.0
+      },
+      'negeri-sembilan': {
+        name: 'Negeri Sembilan / Melaka - Gun Hill',
+        lat: 2 + 42/60 + 43.63383/3600,
+        lon: 101 + 56/60 + 22.92969/3600,
+        falseEasting: 0.0,
+        falseNorthing: 0.0
+      },
+      pahang: {
+        name: 'Pahang - Gunung Sinyum',
+        lat: 3 + 42/60 + 38.69263/3600,
+        lon: 102 + 26/60 + 4.60772/3600,
+        falseEasting: 0.0,
+        falseNorthing: 0.0
+      },
+      selangor: {
+        name: 'Selangor - Bukit Asa',
+        lat: 3 + 40/60 + 48.37778/3600,
+        lon: 101 + 30/60 + 24.48581/3600,
+        falseEasting: 0.0,
+        falseNorthing: 0.0
+      },
+      terengganu: {
+        name: 'Terengganu - Gunung Gajah Trom',
+        lat: 4 + 56/60 + 44.97184/3600,
+        lon: 102 + 53/60 + 37.00496/3600,
+        falseEasting: 0.0,
+        falseNorthing: 0.0
+      },
+      penang: {
+        name: 'Pulau Pinang - Fort Cornwallis',
+        lat: 5 + 25/60 + 15.20433/3600,
+        lon: 100 + 20/60 + 40.76024/3600,
+        falseEasting: 0.0,
+        falseNorthing: 0.0
+      },
+      kedah: {
+        name: 'Kedah / Perlis - Gunung Perak',
+        lat: 5 + 57/60 + 52.82155/3600,
+        lon: 100 + 38/60 + 10.93860/3600,
+        falseEasting: 0.0,
+        falseNorthing: 0.0
+      },
+      perak: {
+        name: 'Perak - Gunung Hijau Larut',
+        lat: 4 + 51/60 + 32.64488/3600,
+        lon: 100 + 48/60 + 55.47038/3600,
+        falseEasting: 0.0,
+        falseNorthing: 0.0
+      },
+      kelantan: {
+        name: 'Kelantan - Bukit Panau',
+        lat: 5 + 53/60 + 37.07975/3600,
+        lon: 102 + 10/60 + 32.24529/3600,
+        falseEasting: 0.0,
+        falseNorthing: 0.0
+      }
+    };
+
+    let currentState = 'selangor';
+
+    // GRS80 ellipsoid parameters (GDM 2000 uses GRS80)
+    const a = 6378137.0; // semi-major axis
+    const f = 1 / 298.257222101; // flattening
+    const b = a * (1 - f); // semi-minor axis
+    const e2 = 2 * f - f * f; // first eccentricity squared
+    const e = Math.sqrt(e2);
+
+    function toRadians(degrees) {
+      return degrees * Math.PI / 180;
+    }
+
+    function toDegrees(radians) {
+      return radians * 180 / Math.PI;
+    }
+
+    function getMeridianArc(lat) {
+      const e4 = e2 * e2;
+      const e6 = e4 * e2;
+      const e8 = e6 * e2;
+      
+      const A = a * (1 - e2/4 - 3*e4/64 - 5*e6/256 - 175*e8/16384);
+      const B = 3*a*(e2 + e4/4 + 15*e6/128 - 455*e8/4096) / 8;
+      const C = 15*a*(e4 + 3*e6/4 - 77*e8/128) / 256;
+      const D = 35*a*(e6 - 41*e8/32) / 3072;
+      const E = 315*a*e8 / 131072;
+      
+      return A*lat - B*Math.sin(2*lat) + C*Math.sin(4*lat) - D*Math.sin(6*lat) + E*Math.sin(8*lat);
+    }
+
+    function cassiniToLatLon(easting, northing) {
+      const origin = STATE_ORIGINS[currentState];
+      const lat0 = toRadians(origin.lat);
+      const lon0 = toRadians(origin.lon);
+      
+      // Remove false coordinates
+      const E = easting - origin.falseEasting;
+      const N = northing - origin.falseNorthing;
+      
+      // Get meridian arc at origin
+      const M0 = getMeridianArc(lat0);
+      
+      // Footpoint latitude
+      const Mf = M0 + N;
+      
+      // Iterate to find footpoint latitude
+      let latF = Mf / (a * (1 - e2/4 - 3*e2*e2/64));
+      for (let i = 0; i < 10; i++) {
+        const Mcalc = getMeridianArc(latF);
+        const rho = a * (1 - e2) / Math.pow(1 - e2 * Math.sin(latF) * Math.sin(latF), 1.5);
+        latF = latF + (Mf - Mcalc) / rho;
+      }
+      
+      // Calculate at footpoint
+      const sinLatF = Math.sin(latF);
+      const cosLatF = Math.cos(latF);
+      const tanLatF = Math.tan(latF);
+      const tan2LatF = tanLatF * tanLatF;
+      const tan4LatF = tan2LatF * tan2LatF;
+      
+      const nu = a / Math.sqrt(1 - e2 * sinLatF * sinLatF);
+      const rho = a * (1 - e2) / Math.pow(1 - e2 * sinLatF * sinLatF, 1.5);
+      const eta2 = nu / rho - 1;
+      
+      // Terms for latitude
+      const t3 = tanLatF / (2 * rho * nu);
+      const t5 = tanLatF / (24 * rho * Math.pow(nu, 3)) * (5 + 3*tan2LatF + eta2 - 9*eta2*tan2LatF);
+      const t7 = tanLatF / (720 * rho * Math.pow(nu, 5)) * (61 + 90*tan2LatF + 45*tan4LatF);
+      
+      // Terms for longitude
+      const t4 = 1 / (nu * cosLatF);
+      const t6 = 1 / (6 * Math.pow(nu, 3) * cosLatF) * (nu/rho + 2*tan2LatF);
+      const t8 = 1 / (120 * Math.pow(nu, 5) * cosLatF) * (5 + 28*tan2LatF + 24*tan4LatF);
+      
+      const E2 = E * E;
+      const E3 = E2 * E;
+      const E4 = E3 * E;
+      const E5 = E4 * E;
+      const E6 = E5 * E;
+      const E7 = E6 * E;
+      
+      const lat = latF - t3*E2 + t5*E4 - t7*E6;
+      const lon = lon0 + t4*E - t6*E3 + t8*E5;
+      
+      return {
+        latitude: toDegrees(lat),
+        longitude: toDegrees(lon)
+      };
+    }
+
+    function latLonToCassini(latitude, longitude) {
+      const origin = STATE_ORIGINS[currentState];
+      const lat = toRadians(latitude);
+      const lon = toRadians(longitude);
+      const lat0 = toRadians(origin.lat);
+      const lon0 = toRadians(origin.lon);
+      
+      const dLon = lon - lon0;
+      
+      const sinLat = Math.sin(lat);
+      const cosLat = Math.cos(lat);
+      const tanLat = Math.tan(lat);
+      const tan2Lat = tanLat * tanLat;
+      const tan4Lat = tan2Lat * tan2Lat;
+      
+      const nu = a / Math.sqrt(1 - e2 * sinLat * sinLat);
+      const rho = a * (1 - e2) / Math.pow(1 - e2 * sinLat * sinLat, 1.5);
+      const eta2 = nu / rho - 1;
+      
+      // Meridian arc
+      const M = getMeridianArc(lat);
+      const M0 = getMeridianArc(lat0);
+      
+      // Easting calculation
+      const dLon2 = dLon * dLon;
+      const dLon3 = dLon2 * dLon;
+      const dLon4 = dLon3 * dLon;
+      const dLon5 = dLon4 * dLon;
+      
+      const t1 = nu * cosLat * dLon;
+      const t2 = nu * cosLat * dLon3 / 6 * (nu/rho + 2*tan2Lat);
+      const t3 = nu * cosLat * dLon5 / 120 * (5 + 28*tan2Lat + 24*tan4Lat);
+      
+      const E = t1 - t2 + t3;
+      
+      // Northing calculation
+      const t4 = tanLat * nu * cosLat * dLon2 / 2;
+      const t5 = tanLat * nu * cosLat * dLon4 / 24 * (5 + 3*tan2Lat + eta2 - 9*eta2*tan2Lat);
+      const t6 = tanLat * nu * cosLat * Math.pow(dLon, 6) / 720 * (61 + 90*tan2Lat + 45*tan4Lat);
+      
+      const N = (M - M0) + t4 - t5 + t6;
+      
+      return {
+        easting: E + origin.falseEasting,
+        northing: N + origin.falseNorthing
+      };
+    }
+
+    let conversionMode = 'cs-to-wgs'; // 'cs-to-wgs' or 'wgs-to-cs'
+
+    function showError(message) {
+      const errorEl = document.getElementById('error-message');
+      errorEl.textContent = message;
+      errorEl.classList.add('visible');
+      
+      setTimeout(() => {
+        errorEl.classList.remove('visible');
+      }, 4000);
+    }
+
+    function convertCoordinates() {
+      const button = document.getElementById('convert-button');
+      const buttonText = document.getElementById('button-text');
+      const spinner = document.getElementById('loading-spinner');
+      
+      button.disabled = true;
+      buttonText.style.display = 'none';
+      spinner.classList.add('visible');
+      
+      setTimeout(() => {
+        if (conversionMode === 'cs-to-wgs') {
+          const eastingInput = document.getElementById('easting').value.trim();
+          const northingInput = document.getElementById('northing').value.trim();
+          
+          if (!eastingInput || !northingInput) {
+            showError('Please enter both easting and northing values.');
+            button.disabled = false;
+            buttonText.style.display = 'inline';
+            spinner.classList.remove('visible');
+            return;
+          }
+          
+          const easting = parseFloat(eastingInput);
+          const northing = parseFloat(northingInput);
+          
+          if (isNaN(easting) || isNaN(northing)) {
+            showError('Please enter valid numeric values.');
+            button.disabled = false;
+            buttonText.style.display = 'inline';
+            spinner.classList.remove('visible');
+            return;
+          }
+          
+          const result = cassiniToLatLon(easting, northing);
+          
+          document.getElementById('output-title').textContent = 'WGS 84 Coordinates';
+          document.getElementById('output-label-1').textContent = 'Latitude';
+          document.getElementById('output-label-2').textContent = 'Longitude';
+          document.getElementById('output-value-1').textContent = result.latitude.toFixed(6);
+          document.getElementById('output-value-2').textContent = result.longitude.toFixed(6);
+          document.getElementById('output-section').classList.add('visible');
+        } else {
+          const latInput = document.getElementById('latitude-input').value.trim();
+          const lonInput = document.getElementById('longitude-input').value.trim();
+          
+          if (!latInput || !lonInput) {
+            showError('Please enter both latitude and longitude values.');
+            button.disabled = false;
+            buttonText.style.display = 'inline';
+            spinner.classList.remove('visible');
+            return;
+          }
+          
+          const latitude = parseFloat(latInput);
+          const longitude = parseFloat(lonInput);
+          
+          if (isNaN(latitude) || isNaN(longitude)) {
+            showError('Please enter valid numeric values.');
+            button.disabled = false;
+            buttonText.style.display = 'inline';
+            spinner.classList.remove('visible');
+            return;
+          }
+          
+          const result = latLonToCassini(latitude, longitude);
+          
+          document.getElementById('output-title').textContent = 'GDM2000 Cassini-Soldner Coordinates';
+          document.getElementById('output-label-1').textContent = 'Easting (m)';
+          document.getElementById('output-label-2').textContent = 'Northing (m)';
+          document.getElementById('output-value-1').textContent = result.easting.toFixed(3);
+          document.getElementById('output-value-2').textContent = result.northing.toFixed(3);
+          document.getElementById('output-section').classList.add('visible');
+        }
+        
+        button.disabled = false;
+        buttonText.style.display = 'inline';
+        spinner.classList.remove('visible');
+      }, 300);
+    }
+
+    document.getElementById('state-select').addEventListener('change', (e) => {
+      currentState = e.target.value;
+      document.getElementById('output-section').classList.remove('visible');
+    });
+
+    document.getElementById('cs-to-wgs-btn').addEventListener('click', () => {
+      conversionMode = 'cs-to-wgs';
+      document.getElementById('cs-to-wgs-btn').classList.add('active');
+      document.getElementById('wgs-to-cs-btn').classList.remove('active');
+      document.getElementById('cs-inputs').style.display = 'block';
+      document.getElementById('wgs-inputs').style.display = 'none';
+      document.getElementById('output-section').classList.remove('visible');
+    });
+
+    document.getElementById('wgs-to-cs-btn').addEventListener('click', () => {
+      conversionMode = 'wgs-to-cs';
+      document.getElementById('wgs-to-cs-btn').classList.add('active');
+      document.getElementById('cs-to-wgs-btn').classList.remove('active');
+      document.getElementById('wgs-inputs').style.display = 'block';
+      document.getElementById('cs-inputs').style.display = 'none';
+      document.getElementById('output-section').classList.remove('visible');
+    });
+
+    document.getElementById('convert-button').addEventListener('click', convertCoordinates);
+    
+    document.getElementById('easting').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') convertCoordinates();
+    });
+    
+    document.getElementById('northing').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') convertCoordinates();
+    });
+
+    document.getElementById('latitude-input').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') convertCoordinates();
+    });
+    
+    document.getElementById('longitude-input').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') convertCoordinates();
+    });
+
+    async function onConfigChange(config) {
+      document.getElementById('main-title').textContent = config.main_title || defaultConfig.main_title;
+      document.getElementById('subtitle').textContent = config.subtitle || defaultConfig.subtitle;
+      document.getElementById('easting-label').textContent = config.easting_label || defaultConfig.easting_label;
+      document.getElementById('northing-label').textContent = config.northing_label || defaultConfig.northing_label;
+      document.getElementById('button-text').textContent = config.button_text || defaultConfig.button_text;
+      document.getElementById('latitude-label').textContent = config.latitude_label || defaultConfig.latitude_label;
+      document.getElementById('longitude-label').textContent = config.longitude_label || defaultConfig.longitude_label;
+      
+      const primaryStart = config.primary_gradient_start || defaultConfig.primary_gradient_start;
+      const primaryEnd = config.primary_gradient_end || defaultConfig.primary_gradient_end;
+      const bgColor = config.background_color || defaultConfig.background_color;
+      const textColor = config.text_color || defaultConfig.text_color;
+      
+      document.querySelector('.converter-wrapper').style.background = `linear-gradient(135deg, ${primaryStart} 0%, ${primaryEnd} 100%)`;
+      document.querySelector('.converter-container').style.background = bgColor;
+      document.querySelector('.title').style.color = textColor;
+      document.querySelector('.convert-button').style.background = `linear-gradient(135deg, ${primaryStart} 0%, ${primaryEnd} 100%)`;
+      
+      const outputValues = document.querySelectorAll('.output-value');
+      outputValues.forEach(el => el.style.color = primaryStart);
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.primary_gradient_start || defaultConfig.primary_gradient_start,
+              set: (value) => {
+                config.primary_gradient_start = value;
+                window.elementSdk.setConfig({ primary_gradient_start: value });
+              }
+            },
+            {
+              get: () => config.primary_gradient_end || defaultConfig.primary_gradient_end,
+              set: (value) => {
+                config.primary_gradient_end = value;
+                window.elementSdk.setConfig({ primary_gradient_end: value });
+              }
+            },
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (value) => {
+                config.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => {
+                config.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: undefined,
+          fontSizeable: undefined
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["main_title", config.main_title || defaultConfig.main_title],
+          ["subtitle", config.subtitle || defaultConfig.subtitle],
+          ["easting_label", config.easting_label || defaultConfig.easting_label],
+          ["northing_label", config.northing_label || defaultConfig.northing_label],
+          ["button_text", config.button_text || defaultConfig.button_text],
+          ["latitude_label", config.latitude_label || defaultConfig.latitude_label],
+          ["longitude_label", config.longitude_label || defaultConfig.longitude_label]
+        ])
+      });
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9aa4bad9c7348117',t:'MTc2NTExNzkyMC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
